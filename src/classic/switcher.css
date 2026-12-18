@@ -1,0 +1,143 @@
+[data-trio] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 7rem;
+  gap: 1px;
+  color: var(--muted-foreground);
+}
+[data-trio-models] {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  --trio-ink: color-mix(in srgb, var(--foreground) 48%, var(--muted-foreground, var(--foreground)));
+  --trio-color: color-mix(in srgb, var(--trio-ink) 68%, transparent);
+  --trio-track: color-mix(in srgb, var(--trio-ink) 16%, transparent);
+}
+[data-trio-models] button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 31px !important;
+  height: 31px !important;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted-foreground, var(--trio-ink));
+  cursor: pointer;
+}
+[data-trio-models] button svg:not([data-trio-rings]),
+[data-trio-models] button svg path {
+  fill: currentColor !important;
+  color: inherit !important;
+}
+[data-trio-models] button svg:not([data-trio-rings]) {
+  width: 13px;
+  height: 13px;
+}
+[data-trio-models] button svg[data-trio-rings] {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px) !important;
+  height: calc(100% - 2px) !important;
+  fill: none !important;
+  stroke-width: 1.95;
+  pointer-events: none;
+}
+/* Keep selection separate from the quota arcs and the theme's button fill. */
+[data-slot="composer-host"] [data-trio] [data-trio-models] button[aria-pressed="true"] {
+  background: transparent !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+}
+[data-trio-models] button[aria-pressed="true"] svg:not([data-trio-rings]) {
+  scale: 1.14;
+}
+[data-trio-models] button:enabled[aria-pressed="false"]:hover {
+  background: var(--trio-track);
+  opacity: 1;
+}
+[data-trio-models] button:disabled {
+  cursor: not-allowed;
+  opacity: .38;
+}
+[data-trio-models] button:disabled[aria-pressed="true"] {opacity:.86}
+[data-trio-models] button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+[data-trio] button[data-chat-provider-model-picker] {
+  min-width: 0;
+  max-width: 10rem;
+  padding-inline: .25rem;
+  color: var(--foreground) !important;
+  font-weight: 550 !important;
+}
+[data-trio] [data-chat-provider-model-picker-icon] {display:none !important}
+[data-trio] [data-chat-provider-model-picker-label] {color:inherit}
+[data-trio-panel], [data-model-picker-content], [data-trio] + [data-composer-shortcut="composer.effort"] {
+  --ring: #909090;
+  filter: grayscale(1);
+}
+@media(max-width:600px) {
+  [data-trio-models] button {width:25px!important;height:25px!important}
+  [data-trio-models] button svg:not([data-trio-rings]) {width:11px;height:11px}
+  [data-trio] {min-width:5.75rem}
+}
+[data-trio-shell] {container-type:inline-size}
+[data-trio-context] {
+  position: absolute;
+  z-index: 14;
+  inset-inline-start: 16px;
+  bottom: 0;
+  height: 35px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--foreground) 78%, transparent);
+  cursor: help;
+  white-space: nowrap;
+  user-select: none;
+}
+[data-trio-track] {
+  width: 48px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  color: light-dark(#4264ae,#b0ccff);
+}
+[data-trio-track] > span {display:block;height:100%;border-radius:inherit}
+[data-trio-context="below"] {bottom:-18px;height:18px;font-size:10px}
+@container (width < 540px) {
+  [data-trio-context] {bottom:-17px;height:17px;font-size:10px}
+}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"] {
+  border-radius:7px; gap:.65rem; font-variant-numeric:tabular-nums;
+}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"][aria-checked="true"] {
+  background:color-mix(in srgb, var(--ring) 14%, transparent);
+  color:var(--foreground); font-weight:550;
+}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"][aria-checked="true"] svg { color:var(--ring); }
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]::before {
+  content:""; width:1.375rem; height:.875rem; flex:none; background:currentColor; opacity:.55;
+  clip-path:polygon(0 100%,0 78%,10% 78%,10% 100%,15% 100%,15% 65%,25% 65%,25% 100%,30% 100%,30% 52%,40% 52%,40% 100%,45% 100%,45% 39%,55% 39%,55% 100%,60% 100%,60% 26%,70% 26%,70% 100%,75% 100%,75% 13%,85% 13%,85% 100%,90% 100%,90% 0,100% 0,100% 100%);
+  --amount:calc(100% * var(--step,7) / var(--levels,7));
+  mask-image:linear-gradient(to right,black var(--amount),#0003 var(--amount));
+}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)):has(> [role="menuitemradio"]:nth-child(3)) {--levels:3}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)):has(> [role="menuitemradio"]:nth-child(4)) {--levels:4}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)):has(> [role="menuitemradio"]:nth-child(5)) {--levels:5}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)):has(> [role="menuitemradio"]:nth-child(6)) {--levels:6}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)):has(> [role="menuitemradio"]:nth-child(7)) {--levels:7}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(1) {--step:1}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(2) {--step:2}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(3) {--step:3}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(4) {--step:4}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(5) {--step:5}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(6) {--step:6}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"]:nth-child(7) {--step:7}
+[data-trio-panel] [data-slot="menu-radio-group"]:has(> [role="menuitemradio"]:nth-child(3)) [role="menuitemradio"][aria-checked="true"]::before { color:var(--ring);opacity:1 }

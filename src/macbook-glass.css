@@ -1,0 +1,17 @@
+/* One pane across both rows, leaving the Classic grid in charge of sizing. */
+:root [data-trio-shell] [data-slot=composer-shell]:not(:has([data-chat-composer-top-drawer],[data-composer-banner-surface])) {
+  border-radius:var(--pearl-editor-radius);
+  @media (prefers-reduced-motion:no-preference) {transition:box-shadow 180ms var(--pearl-ease)}
+  box-shadow:var(--pearl-depth),var(--pearl-float);
+  &::before {
+    content:"";display:block!important;position:absolute;inset:0;height:100%;z-index:-1;pointer-events:none;
+    background:var(--pearl-glass)!important;
+    backdrop-filter:var(--pearl-blur)!important;border-radius:inherit;box-shadow:var(--pearl-edge)
+  }
+  &::after,& [data-chat-composer-surface]::before {background:transparent!important;box-shadow:none!important}
+  & [data-slot=composer-host],& [data-chat-composer-main-surface],& [data-chat-composer-surface] {
+    background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+  }
+  & [data-slot=composer-host]::before {background:transparent!important;backdrop-filter:none!important}
+  &:focus-within {box-shadow:var(--pearl-depth),var(--pearl-float),var(--pearl-focus-glow)}
+}

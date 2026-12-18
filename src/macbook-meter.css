@@ -1,0 +1,23 @@
+/* Keep the ring in the measured footer with a larger hover target. */
+[data-chat-composer-controls=footer] [data-trio-context] {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  margin-inline-end:3px;
+  cursor:help;
+  color:light-dark(#717175,#b4b4b9);
+}
+[data-trio-context][data-usage=warning] [data-trio-track] {color:light-dark(#b47823,#e8b975)}
+[data-trio-context][data-usage=high] [data-trio-track] {color:light-dark(#c25945,#fa9984)}
+[data-trio-context] [data-trio-track] {
+  display:block;width:14px;height:14px;fill:none;stroke:currentColor;
+}
+[data-trio-track] > circle:first-child {stroke:light-dark(#0002,#fff3)}
+@media (prefers-reduced-motion:no-preference) {
+  [data-trio-track] > circle:last-child {transition:stroke-dashoffset 220ms ease-out,stroke 150ms ease}
+}
+@container (max-width:610px) {
+  [data-chat-composer-controls=footer] [data-trio-context] {flex-basis:20px;width:20px;margin-inline-end:0}
+}

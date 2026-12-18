@@ -1,0 +1,8 @@
+.DS_Store
+.backup/
+.research/
+dist/
+node_modules/
+*.zip
+*.log
+.env*

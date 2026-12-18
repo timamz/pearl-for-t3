@@ -1,0 +1,80 @@
+[data-pearl-find],[data-pearl-density] {display:none}
+@media(min-width: 760px) {
+  :root[data-theme-id=pearl] {
+    [data-pearl-group][data-pearl-wide] {
+      height:42px;padding:4px 10px 6px;z-index:21;
+      -webkit-app-region:no-drag;
+      & [data-pearl-bar] {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;isolation:auto}
+      & [data-pearl-actions] {
+        position:absolute;right:12px;top:calc(-16px - var(--workspace-topbar-height) / 2);
+        height:32px;padding:2px; border-radius:99px;box-shadow:var(--pearl-shadow);
+        background:var(--pearl-glass);backdrop-filter:var(--pearl-blur);
+        -webkit-app-region:no-drag;
+      }
+      & [data-pearl-actions] button {color:light-dark(#19191d,#eeeeef)!important; width:29px;height:28px}
+      & [data-pearl-actions] svg {width:16px;height:16px}
+      & [data-pearl-find],& [data-pearl-density] {
+        display:flex;align-items:center;justify-content:center;gap:6px;
+        cursor:pointer;border-radius:99px;outline-offset:2px;
+      }
+      & :is([data-pearl-find],[data-pearl-density]) svg {
+        width:17px;height:17px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none
+      }
+      & [data-pearl-density] {
+        position:absolute;left:10px;right:10px;top:4px;height:32px;padding:0 8px;
+        color:light-dark(#626267,#b9b9c0);font-size:.815rem;font-weight:500;justify-content:space-between;
+      }
+      & [data-pearl-density] svg {width:15px;height:15px;opacity:.64;stroke-width:1.7}
+      & :is([data-pearl-find],[data-pearl-density]):hover {background-color:light-dark(#1e1d240b,#ffffff0e);color:light-dark(#161618,#fafafa)}
+      & [data-pearl-field] {opacity:0;pointer-events:none;background:light-dark(white,rgb(59 59 65));box-shadow:var(--pearl-shadow)}
+      &:has([data-pearl-field] :is(input:focus,input:not(:placeholder-shown),button:focus)) {
+        & [data-pearl-field] {opacity:1;pointer-events:auto;background:light-dark(white,rgb(59 59 65))!important;box-shadow:var(--pearl-shadow)!important}
+        & [data-pearl-density] {opacity:0;visibility:hidden;pointer-events:none}
+      }
+    }
+    [data-slot=sidebar-inner]:has([data-pearl-wide])[data-pearl-compact=true] [data-testid=sidebar-row-card] > div[style*="--sidebar-card-height"]:has(> div:nth-child(2) > span.text-start):has(> div:nth-child(3):last-child) {
+      height:auto!important;min-height:0!important;padding-block:5px;
+      & > div:first-child {height:20px}
+      & > div:nth-child(2) {padding-inline-start:22px;margin-top:3px;height:21px}
+      & > div:nth-child(2) > span {font-size:.85rem; font-weight:490; color:light-dark(#18181b,#eeeeef)}
+      & > div:last-child {display:none}
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      [data-pearl-field],[data-pearl-density],[data-pearl-find] {transition:opacity .18s var(--pearl-ease),background-color .18s ease,scale .2s var(--pearl-ease)}
+      [data-pearl-find]:active {scale:.92}
+      [data-pearl-field]:not(:focus-within):has(input:placeholder-shown) {scale:.96}
+    }
+  }
+}
+
+/* Keep saved project colors intact in the icon editor. */
+:root[data-theme-id=pearl] {
+  & [data-slot=project-monogram]:not([role=dialog] *) > svg {
+    color:light-dark(#707075,#bdbdc2)!important;
+    background:light-dark(#2222280e,#ffffff12)!important;
+  }
+  & :is([data-slot=sidebar-inner],[data-chat-header],[data-chat-composer-stack],[role=listbox],[role=menu]) :is(
+    img[alt=""][class*="rounded-[25%]"],
+    span[aria-hidden=true][class*="container-type:size"]:has(> span[class*="80cqh"]),
+    span[aria-hidden=true].inline-flex[class*="dark:text-"]:has(> svg.lucide)
+  ) {filter:grayscale(1)}
+
+  /* Keep the native localized status in the accessible name. */
+  & [data-sidebar-row] span.inline-flex.font-medium.text-success-foreground:has(> svg:only-child) {
+    color:light-dark(#88888e,#aaaaaf)!important;
+    font-size:0;gap:0;
+    width:16px;height:16px;justify-content:center;
+    & > svg {display:none}
+    &::after {
+      content:"";width:6px;height:10px;
+      border:solid currentColor;border-width:0 1.6px 1.6px 0;
+      border-radius:1px;transform:translateY(-1px) rotate(45deg);
+    }
+    @media (prefers-contrast:more) {color:var(--foreground)!important}
+  }
+}
+
+/* Center one-line Classic inbox rows without changing virtual row height. */
+:root[data-theme-id=pearl] [data-row-style=inbox] > div[style*="--sidebar-inbox-row-height"]:has(.text-inbox-title):not(:has(div.text-inbox-detail)) {
+  align-items:center;
+}
