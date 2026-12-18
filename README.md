@@ -1,6 +1,6 @@
 # Pearl for T3 Code
 
-Pearl is an unofficial macOS-inspired theme for T3 Code. It pairs a silver-gray light mode with a graphite dark mode. The sidebar reaches the window edges, the toolbar shares the chat background, and the composer and menus use frosted glass. Reduced transparency and increased contrast are supported.
+Pearl is an unofficial macOS-inspired theme for T3 Code. It pairs a silver-gray light mode with a charcoal dark mode based on macOS Dark Aqua. The sidebar reaches the window edges, the toolbar shares the chat background, and the composer and menus use frosted glass. Reduced transparency and increased contrast are supported.
 
 ## Install the theme
 
@@ -19,7 +19,10 @@ Note the previous theme ID before switching. Run `t3 theme set <previous-id>` to
 
 The client adapters add controls beyond the JSON theme.
 
-- The sun or moon beside **Usage** switches the appearance between light and dark. T3 saves the selection. Choose **System** in Appearance to follow macOS again.
+- Click the sun or moon beside **Usage** to switch between light and dark. Right-click it or press **Shift+F10** while it has focus to follow the system appearance. T3 saves the selection.
+- Click the four corners in the toolbar or press **⌘⇧.** on Mac (**Ctrl+Shift+.** elsewhere) for Focus mode. Press **Escape** or repeat the shortcut to restore the previous layout. Available in windows at least 768 pixels wide.
+- **Servers** starts collapsed. Open it to see the list. Pearl remembers the choice on this device.
+- The composer and header change depth as you scroll. Secondary controls brighten on hover or keyboard focus. Turn on Reduce Motion to skip the animations.
 - Trio puts three provider shortcuts beside the model picker. The outer arc shows weekly quota remaining and the inner arc shows the five-hour quota when available. Availability depends on the models and providers configured in T3.
 - A small ring before Trio shows context usage. Hover to see the percentage and token count. The ring turns amber at 75% and coral at 90%.
 - The web and Nightly adapters include compact thread rows and a single-line composer for short replies on wide layouts. The Classic adapter keeps the two-row layout.

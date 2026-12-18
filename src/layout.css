@@ -78,3 +78,50 @@
 :root[data-theme-id=pearl] [data-row-style=inbox] > div[style*="--sidebar-inbox-row-height"]:has(.text-inbox-title):not(:has(div.text-inbox-detail)) {
   align-items:center;
 }
+
+/* Controls added by the adapter follow the selected T3 theme. */
+[data-pearl-focus-button],[data-pearl-servers] {
+  display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:0;color:inherit;cursor:pointer;
+  -webkit-app-region:no-drag;
+  & svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  &:focus-visible {outline:2px solid var(--ring);outline-offset:1px}
+}
+[data-pearl-focus-button] {
+  align-self:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;
+  color:var(--muted-foreground);
+  &:hover {background:light-dark(#0000000b,#ffffff0d);color:var(--foreground)}
+  &[aria-pressed=true] {color:light-dark(#0064d9,#64b3ff)}
+}
+[data-pearl-servers] {
+  gap:4px;margin-inline-start:-2px;font:inherit;
+  & svg {width:13px;height:13px;stroke-width:2}
+  &[aria-expanded=true] svg {rotate:90deg}
+  &:hover {color:var(--foreground)}
+}
+[data-pearl-folded] > :not(:first-child) {display:none!important}
+@media(max-width:767px) {[data-pearl-focus-button] {display:none}}
+@media(min-width:768px) {
+  :root[data-pearl-focus] {
+    & [data-slot=sidebar], & [data-slot=sidebar-trigger],
+    & [data-workspace-area=details], & [data-workspace-area=panel],
+    & [data-thread-terminal-drawer], & [data-panel-layout-controls],
+    & [data-workspace-titlebar-controls]:not(:has([data-pearl-focus-button])),
+    & [data-chat-header] [data-workspace-titlebar-controls] > :not([data-pearl-focus-button]) {display:none!important}
+    & [data-chat-canvas] {--chat-lane-inset-start:0px!important;--chat-lane-inset-end:0px!important}
+    & [data-chat-column] {flex:1 1 100%!important;width:100%!important;max-width:none!important}
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-pearl-servers] svg {transition:rotate 200ms cubic-bezier(.2,.85,.25,1.09)}
+  [data-pearl-focus-button] {transition:color 130ms,background-color 140ms}
+  :root[data-pearl-switching]::view-transition-group(root),
+  :root[data-pearl-switching]::view-transition-new(root),
+  :root[data-pearl-switching]::view-transition-old(root) {animation-duration:180ms;animation-timing-function:ease-out}
+}
+[data-chat-header] [data-workspace-titlebar-controls]:has([data-pearl-focus-button]) {
+  & [data-pearl-focus-button] {position:relative;pointer-events:auto}
+  @media(min-width:768px) {
+    & + div {padding-inline-end:8.25rem}
+  }
+}

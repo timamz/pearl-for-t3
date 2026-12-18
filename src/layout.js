@@ -107,3 +107,133 @@ function followEditor(event) {
 }
 document.addEventListener('focusin',followEditor);
 document.addEventListener('input',followEditor);
+
+// Keep panel state in T3. Focus mode temporarily removes the surrounding panes
+// from layout without closing a terminal, a preview, or the user's sidebar.
+const desktop = matchMedia('(min-width:768px)');
+const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const focusPath = 'M9 4H6a2 2 0 0 0-2 2v3 M15 4h3a2 2 0 0 1 2 2v3 M4 15v3a2 2 0 0 0 2 2h3 M20 15v3a2 2 0 0 1-2 2h-3';
+const restorePath = 'M4 9h3a2 2 0 0 0 2-2V4 M15 4v3a2 2 0 0 0 2 2h3 M4 15h3a2 2 0 0 1 2 2v3 M15 20v-3a2 2 0 0 1 2-2h3';
+const focusButton = button('Focus mode', focusPath);
+focusButton.dataset.pearlFocusButton = '';
+const mac = navigator.platform.startsWith('Mac');
+focusButton.setAttribute('aria-keyshortcuts', (mac?'Meta':'Control')+'+Shift+.');
+const focused = () => root.hasAttribute('data-pearl-focus');
+function setFocusMode(on) {
+  if (on && (!desktop.matches || !focusButton.isConnected ||
+      focusButton.closest('[data-chat-column-maximized-away=true]'))) return;
+  root.toggleAttribute('data-pearl-focus',on);
+  const label = on ? 'Exit Focus mode' : 'Focus mode';
+  focusButton.setAttribute('aria-label',label);
+  focusButton.setAttribute('aria-pressed',String(on));
+  focusButton.title = label + (mac ? ' (⌘⇧.)' : ' (Ctrl+Shift+.)');
+  focusButton.querySelector('path').setAttribute('d',on?restorePath:focusPath);
+}
+focusButton.addEventListener('click',()=>setFocusMode(!focused()));
+setFocusMode(false);
+desktop.addEventListener('change',()=>{if (!desktop.matches) setFocusMode(false)});
+document.addEventListener('keydown',event=>{
+  if (event.defaultPrevented || event.isComposing || event.repeat || !desktop.matches ||
+      !focusButton.isConnected || document.querySelector('[role=dialog],[role=menu],[role=listbox]')) return;
+  if (event.code==='Period' && event.shiftKey && !event.altKey && (mac?event.metaKey:event.ctrlKey)) {
+    event.preventDefault();
+    event.stopPropagation();
+    setFocusMode(!focused());
+  } else if (event.key==='Escape' && focused() && !event.target.closest('.xterm,[aria-expanded=true]')) {
+    event.preventDefault();
+    event.stopPropagation();
+    setFocusMode(false);
+  }
+},true);
+
+let serversOpen = false;
+try { serversOpen = localStorage.getItem('pearl.servers.open') === 'true' } catch {}
+function serverDisclosure(section) {
+  const heading = section.querySelector('h3');
+  if (!heading || heading.querySelector('[data-pearl-servers]')) return;
+  const disclosure = button('Servers','M9 6l6 6-6 6');
+  disclosure.dataset.pearlServers = '';
+  const label = heading.textContent.trim();
+  disclosure.append(document.createTextNode(label));
+  function update() {
+    section.toggleAttribute('data-pearl-folded', !serversOpen);
+    disclosure.setAttribute('aria-expanded',String(serversOpen));
+    disclosure.setAttribute('aria-label',label);
+    disclosure.title = (serversOpen?'Collapse ':'Expand ') + label;
+  }
+  disclosure.addEventListener('click',()=>{
+    serversOpen = !serversOpen;
+    try {localStorage.setItem('pearl.servers.open',String(serversOpen))} catch {}
+    update();
+  });
+  heading.replaceChildren(disclosure);
+  update();
+}
+
+// Update the shadow only at the scroll edges, never once per streamed token.
+const serverSelector='[data-thread-details-block-id=servers] section[aria-labelledby=thread-details-servers-heading]';
+const scrollSelector='[data-workspace-area=conversation] [data-workspace-focus-default]';
+const trackedScroll = new WeakMap();
+function watchScroll(view) {
+  if (trackedScroll.has(view)) return;
+  const column=view.closest('[data-chat-column]');
+  if (!column) return;
+  const update=()=>{
+    if (!view.isConnected) {
+      resize.disconnect();
+      view.removeEventListener('scroll',update);
+      trackedScroll.delete(view);
+      return;
+    }
+    column.toggleAttribute('data-pearl-scrolled',view.scrollTop>5);
+    column.toggleAttribute('data-pearl-above-end',view.scrollHeight-view.clientHeight-view.scrollTop>6);
+  };
+  view.addEventListener('scroll',update,{passive:true});
+  const resize=new ResizeObserver(update);
+  trackedScroll.set(view,resize);
+  resize.observe(view);
+  if(view.firstElementChild)resize.observe(view.firstElementChild);
+  update();
+}
+const shellSizes = new WeakMap();
+const spring = 'cubic-bezier(.2,.85,.25,1.09)';
+function arrive(el,offset=4) {
+  if (!el || reduceMotion.matches || root.dataset.themeId!=='pearl') return;
+  el.animate([{translate:'0 '+offset+'px',opacity:.8},{translate:'0 0',opacity:1}],
+    {duration:230,easing:spring});
+}
+const shells=new ResizeObserver(entries=>{
+  for (const entry of entries) {
+    const el=entry.target, height=entry.contentRect.height;
+    const before=shellSizes.get(el);
+    shellSizes.set(el,height);
+    if(before>0 && height>0 && Math.abs(height-before)>5 && el.matches(':focus-within'))
+      arrive(el,Math.max(-10,Math.min(height-before,10)));
+  }
+});
+const watchSelector='[data-chat-header] [data-workspace-titlebar-controls],'+serverSelector+','+scrollSelector+',[data-slot=composer-shell],[data-thread-details-panel],[data-workspace-area=panel]';
+function enhance(el) {
+  if(el.hasAttribute('data-workspace-titlebar-controls')) {
+    if(el.closest('[data-chat-header]') && !el.contains(focusButton)) el.prepend(focusButton);
+  } else if(el.matches(serverSelector)) serverDisclosure(el);
+  else if(el.matches(scrollSelector)) watchScroll(el);
+  else if(el.matches('[data-slot=composer-shell]')) shells.observe(el);
+  else arrive(el);
+}
+function discover(el) {
+  if (el.nodeType!==1) return;
+  if(el.matches(watchSelector)) enhance(el);
+  el.querySelectorAll(watchSelector).forEach(enhance);
+}
+const app = document.getElementById('root');
+let route=location.pathname;
+const workspaceObserver=new MutationObserver(records=>{
+  for(const record of records) for(const node of record.addedNodes) discover(node);
+  if(focused() && !focusButton.isConnected) setFocusMode(false);
+  if(route!==location.pathname) {
+    route=location.pathname;
+    arrive(document.querySelector('[data-workspace-area=conversation]'),6);
+  }
+});
+workspaceObserver.observe(app,{childList:true,subtree:true});
+discover(app);

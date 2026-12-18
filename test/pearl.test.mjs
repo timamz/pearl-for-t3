@@ -49,4 +49,16 @@ test('footer switch uses the existing control and appearance setter in both mode
   assert.equal(footer([])[1].label,'Switch to light mode');
   footer([])[1].onClick();
   assert.deepEqual(modes,['dark','light']);
+
+  // The SVG ref attaches the system command to the whole native button.
+  const button = Object.assign(new EventTarget(), {dataset:{}});
+  const ref = footer([])[1].icon.ref;
+  ref({closest:()=>button});
+  const menu = new Event('contextmenu', {cancelable:true});
+  button.dispatchEvent(menu);
+  assert.equal(menu.defaultPrevented,true);
+  button.dispatchEvent(Object.assign(new Event('keydown'), {key:'F10',shiftKey:true}));
+  ref(null);
+  button.dispatchEvent(new Event('contextmenu'));
+  assert.deepEqual(modes,['dark','light','system','system']);
 });
