@@ -1,5 +1,5 @@
-// Inlined into each version's ChatView by the build. Keep this function self-contained.
-export function trioContextMeter(runtime, usage) {
+// Inlined into ChatView. Keep this function self-contained.
+export function pearlContextMeter(runtime, usage) {
   const used = usage?.usedTokens;
   const max = usage?.maxTokens;
   if (!Number.isFinite(used) || used < 0 || !Number.isFinite(max) || max <= 0) return null;
@@ -7,18 +7,39 @@ export function trioContextMeter(runtime, usage) {
   const percent = pct > 0 && pct < 1 ? '<1%' : Math.round(pct) + '%';
   const detail = percent + ' · ' + used.toLocaleString('en-US') + ' / ' + max.toLocaleString('en-US') + ' tokens used';
   const circle = {cx:7, cy:7, r:6, pathLength:100};
-  return runtime.jsx('span', {
-    'data-trio-context':'footer',
+  // Use the browser's top layer so the composer's glass cannot clip the hint.
+  function show(event) {
+    const meter = event.currentTarget;
+    const tip = meter.lastElementChild;
+    if (!tip.matches(':popover-open')) tip.showPopover();
+    const box = meter.getBoundingClientRect();
+    const center = box.left + box.width / 2;
+    tip.style.left = Math.max(6, Math.min(center - tip.offsetWidth / 2, innerWidth - tip.offsetWidth - 6)) + 'px';
+    tip.style.top = (box.top > tip.offsetHeight + 10 ? box.top - tip.offsetHeight - 5 : box.bottom + 5) + 'px';
+  }
+  function hide(event) {
+    const tip = event.currentTarget.lastElementChild;
+    if (tip.matches(':popover-open')) tip.hidePopover();
+  }
+  return runtime.jsxs('span', {
+    'data-pearl-context':'footer',
     'data-usage':pct >= 90 ? 'high' : pct >= 75 ? 'warning' : 'normal',
-    role:'img', 'aria-label':'Context · ' + detail, title:detail,
-    children:runtime.jsxs('svg', {
-      'data-trio-track':'', 'aria-hidden':true, width:14, height:14,
-      viewBox:'0 0 14 14', fill:'none', strokeWidth:1.5,
-      children:[
-        runtime.jsx('circle', circle),
-        runtime.jsx('circle', {...circle, transform:'rotate(-90 7 7)',
-          strokeDasharray:100, strokeDashoffset:100-pct, strokeLinecap:pct === 0 ? 'butt' : 'round'})
-      ]
-    })
+    role:'img', 'aria-label':'Context · ' + detail, tabIndex:0,
+    onPointerEnter:show, onPointerLeave:hide, onPointerCancel:hide,
+    onFocus:show, onBlur:hide, onKeyDown:event=>{if(event.key==='Escape') hide(event)},
+    children:[
+      runtime.jsxs('svg', {
+        'data-pearl-track':'', 'aria-hidden':true, width:14, height:14,
+        viewBox:'0 0 14 14', fill:'none', strokeWidth:1.5,
+        children:[
+          runtime.jsx('circle', circle),
+          runtime.jsx('circle', {...circle, transform:'rotate(-90 7 7)',
+            strokeDasharray:100, strokeDashoffset:100-pct, strokeLinecap:pct === 0 ? 'butt' : 'round'})
+        ]
+      }),
+      runtime.jsx('span', {
+        'data-pearl-tooltip':'', popover:'manual', 'aria-hidden':true, children:detail
+      })
+    ]
   });
 }

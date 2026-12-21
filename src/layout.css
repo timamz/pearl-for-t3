@@ -11,7 +11,7 @@
         background:var(--pearl-glass);backdrop-filter:var(--pearl-blur);
         -webkit-app-region:no-drag;
       }
-      & [data-pearl-actions] button {color:light-dark(#19191d,#eeeeef)!important; width:29px;height:28px}
+      & [data-pearl-actions] button {color:light-dark(#4c4c4c,#e8e8e9)!important; width:29px;height:28px}
       & [data-pearl-actions] svg {width:16px;height:16px}
       & [data-pearl-find],& [data-pearl-density] {
         display:flex;align-items:center;justify-content:center;gap:6px;
@@ -22,13 +22,13 @@
       }
       & [data-pearl-density] {
         position:absolute;left:10px;right:10px;top:4px;height:32px;padding:0 8px;
-        color:light-dark(#626267,#b9b9c0);font-size:.815rem;font-weight:500;justify-content:space-between;
+        color:light-dark(#767676,#a2a2a9);font-size:.815rem;font-weight:500;justify-content:space-between;
       }
       & [data-pearl-density] svg {width:15px;height:15px;opacity:.64;stroke-width:1.7}
       & :is([data-pearl-find],[data-pearl-density]):hover {background-color:light-dark(#1e1d240b,#ffffff0e);color:light-dark(#161618,#fafafa)}
-      & [data-pearl-field] {opacity:0;pointer-events:none;background:light-dark(white,rgb(59 59 65));box-shadow:var(--pearl-shadow)}
+      & [data-pearl-field] {opacity:0;pointer-events:none;background:light-dark(#fdfdfd,#1b1c24);box-shadow:var(--pearl-shadow)}
       &:has([data-pearl-field] :is(input:focus,input:not(:placeholder-shown),button:focus)) {
-        & [data-pearl-field] {opacity:1;pointer-events:auto;background:light-dark(white,rgb(59 59 65))!important;box-shadow:var(--pearl-shadow)!important}
+        & [data-pearl-field] {opacity:1;pointer-events:auto;background:light-dark(#fdfdfd,#1b1c24)!important;box-shadow:var(--pearl-shadow)!important}
         & [data-pearl-density] {opacity:0;visibility:hidden;pointer-events:none}
       }
     }
@@ -125,3 +125,21 @@
     & + div {padding-inline-end:8.25rem}
   }
 }
+
+@media (pointer:fine) and (forced-colors:none) {
+  :root[data-theme-id=pearl] [data-pearl-caret]:has(> .composer-tiptap:focus) {
+    position:relative;
+    & > .composer-tiptap {caret-color:transparent!important}
+    &::after {
+      content:"";position:absolute;pointer-events:none;z-index:1;
+      left:var(--caret-x);top:var(--caret-y);height:var(--caret-height);width:2px;
+      /* Chromium snaps fractional layout widths. Scale after layout for 1.5px. */
+      transform-origin:left center;transform:scaleX(.75);
+      background:var(--pearl-accent);border-radius:1px
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      &[data-pearl-caret=blink]::after {animation:pearl-blink 1.06s steps(1) infinite}
+    }
+  }
+}
+@keyframes pearl-blink {0%,100%{opacity:0} 50%{opacity:1}}

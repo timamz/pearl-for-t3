@@ -1,27 +1,27 @@
 :root {color-scheme: light}
 :root.dark {color-scheme: dark}
-/* Pearl • T3 0.1.16. Material is reserved for surfaces that float above content. */
+/* Use glass on surfaces that float above content. */
 :root {
   --pearl-font: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --font-sans: var(--pearl-font);
   --font-composer: var(--pearl-font);
   --pearl-ease: cubic-bezier(.22,.74,.24,1);
-  --pearl-paper:light-dark(#eff0f2,#1e1e1e);
-  --pearl-sidebar:light-dark(#e4e5e8,#282828);
-  /* One edge-to-edge navigation surface, tinted by the same gray as the canvas. */
-  --pearl-pane:
-    radial-gradient(ellipse 155% 70% at 0 0,light-dark(#ffffff57,#ffffff0a),transparent 85%),
-    radial-gradient(ellipse 150% 65% at 0 100%,light-dark(#9db6d027,#ffffff03),transparent 90%),
-    color-mix(in srgb,var(--pearl-sidebar) 82%,transparent);
-  --pearl-hover:light-dark(#0000000b,#ffffff0d);
-  --pearl-active:light-dark(#00000014,#ffffff1a);
-  --pearl-line:light-dark(#00000012,#ffffff1a);
-  /* Broad reflections across the editor. Only detached surfaces cast deep shadows. */
-  --pearl-glass:
-    radial-gradient(ellipse 70% 145% at 5% -30%,light-dark(#ffffff97,#ffffff11),transparent 85%),
-    linear-gradient(168deg,light-dark(#ffffff99,#ffffff1c),light-dark(#ffffff67,#ffffff13) 66%,light-dark(#ffffff8a,#ffffff16));
-  --pearl-frost:linear-gradient(155deg,light-dark(#fcfdfee0,#404040e8),light-dark(#f5f6f9cb,#323232e0));
-  --pearl-edge:inset 0 1px 1px light-dark(#ffffffcb,#ffffff1c),inset 0 -1px 1px light-dark(#ffffff77,#ffffff07);
+  /* Mail palette with a softer silver light canvas. */
+  --pearl-paper:light-dark(#f5f5f6,#20212e);
+  --pearl-sidebar:light-dark(#ededee,#1c1d27);
+  --pearl-pane:linear-gradient(light-dark(#ebebed,#1b1c24),var(--pearl-sidebar) 35%,var(--pearl-sidebar));
+  --pearl-hover:light-dark(#e5e5e7,#292a33);
+  --pearl-active:light-dark(#d9d9dc,#464646);
+  --pearl-line:light-dark(#dfdfe1,#343541);
+  --pearl-label:light-dark(#272727,#dedede);
+  --pearl-caption:light-dark(#69696e,#a2a2a9);
+  --pearl-tool:light-dark(#4e4e4e,#e8e8e9);
+  --pearl-control:light-dark(#fafafa,#1b1c24);
+  --pearl-accent:light-dark(#0c88fc,#028df8);
+  /* Let content show through the floating surfaces without bleaching the dark tint. */
+  --pearl-glass:linear-gradient(155deg,light-dark(#fafafaeb,#1b1c23ee),light-dark(#f9f9facd,#1a1b20cf));
+  --pearl-frost:linear-gradient(155deg,light-dark(#fafafaf0,#262734f0),light-dark(#f4f4f5df,#252633df));
+  --pearl-edge:inset 0 0 0 1px light-dark(#ffffffcb,#343541),inset 0 1px 1px light-dark(#ffffff77,#ffffff09);
   --pearl-depth:0 1px 4px light-dark(#1622350d,#07080a23);
   --pearl-shadow:var(--pearl-edge),var(--pearl-depth);
   --pearl-float:0 6px 22px -5px light-dark(#1f29391a,#07080938);
@@ -34,7 +34,7 @@
 }
 :root body {font-family:var(--pearl-font); -webkit-font-smoothing:antialiased}
 :root :is([data-slot=sidebar-inner], [data-chat-header], [data-chat-composer-form]) svg.lucide {stroke-width:1.75}
-/* Both the project list and the Classic inbox use the same selection contrast. */
+/* Keep the sidebar continuous from toolbar to footer. */
 :root [data-slot=sidebar-inner] {background:var(--pearl-sidebar)!important}
 :root [data-slot=sidebar-inner]::before {opacity:0!important}
 @media (min-width:768px) {
@@ -42,7 +42,7 @@
     & > :has(> [data-slot=sidebar-inner]) {border:0!important;background:var(--pearl-paper)}
     & [data-slot=sidebar-inner] {
       background:var(--pearl-pane)!important;border-radius:0!important;
-      box-shadow:inset -1px 0 light-dark(#1e283a0a,#ffffff07)!important;
+      box-shadow:inset -1px 0 var(--pearl-line)!important;
       backdrop-filter:var(--pearl-blur)
     }
   }
@@ -53,30 +53,34 @@
   /* T3 swaps the timestamp for row actions on hover and keyboard focus. */
   & .tabular-nums {font-size:.6875rem}
   &[aria-current=page] {
-    background:light-dark(#007aff18,#248bff35)!important;box-shadow:none!important
+    background:var(--pearl-active)!important;box-shadow:none!important
   }
   &:hover:not([aria-current=page]) {background-color:var(--pearl-hover)!important}
-  &:is(:hover,[aria-current=page]) .text-inbox-title {color:light-dark(#111,#fff)}
+  &:hover .text-inbox-title {color:var(--pearl-label)}
 }
 /* Keep the collapse action available when history was opened from search. */
 :root [data-slot=sidebar-inner] li:has(> [data-sidebar-row="history:toggle"][aria-expanded=false]) {display:none}
-:root [data-sidebar-row^="shelf:"] {color:light-dark(#63666c,#ababab);font-weight:450}
+:root [data-sidebar-row^="shelf:"] {color:var(--pearl-caption);font-weight:450}
 /* Toolbar buttons share their pane. Reveal their shape on interaction. */
 :root [data-inbox-tools]:not([data-searching]):not(:has([data-inbox-search]:focus-within,[data-inbox-search] button[aria-expanded=true])),
 :root [data-pearl-group][data-pearl-wide] [data-pearl-actions],
 :root [data-panel-layout-controls],
 :root [data-slot=sidebar-trigger] {
   background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
-  border-color:transparent!important;color:light-dark(#303238,#e2e3e7)!important
+  border-color:transparent!important;color:var(--pearl-tool)!important
 }
-:root [data-slot=sidebar-footer] [data-sidebar=menu-button] {border-radius:8px;color:light-dark(#414147,#c6c6cd)}
+/* Remove only the two repository shortcuts, including their flex items. */
+:root [data-slot=sidebar-footer] [data-slot=sidebar-menu-item]:has(
+  [data-sidebar=menu-button] :is(.lucide-git-pull-request-arrow,.lucide-circle-dot)
+) {display:none!important}
+:root [data-slot=sidebar-footer] [data-sidebar=menu-button] {border-radius:8px;color:var(--pearl-tool)}
 :root [data-panel-layout-controls] {height:32px!important;gap:2px!important;padding:2px 4px}
 :root :is([data-panel-layout-controls],[data-pearl-actions],[data-inbox-tools]) button,
 :root [data-slot=sidebar-trigger] {
   border-radius:8px!important;
   &:enabled:hover {background:var(--pearl-hover)!important}
   &[aria-pressed=true]:not([data-slot=sidebar-trigger]) {background:light-dark(#27374a10,#ffffff14)!important}
-  &:focus-visible {outline:2px solid light-dark(#0075e8,#72adff)!important;outline-offset:-2px}
+  &:focus-visible {outline:2px solid var(--pearl-accent)!important;outline-offset:-2px}
 }
 :root [data-inbox-tools]:not([data-searching]) [data-inbox-search]:not(:focus-within):hover {background:var(--pearl-hover);border-radius:8px}
 :root [data-chat-header] {background:var(--pearl-mist)!important;backdrop-filter:var(--pearl-blur);box-shadow:none!important}
@@ -87,10 +91,10 @@
 :root [data-chat-composer-stack]:has(h1) {max-width:min(100%,38rem)!important}
 :root [data-chat-composer-stack] h1 {
   font-family:var(--pearl-font);font-weight:640!important;font-size:clamp(1.45rem,3vw,1.94rem)!important;
-  letter-spacing:-.036em!important;line-height:1.18!important;color:light-dark(#101012,#f4f4f6);margin-bottom:1.15rem
+  letter-spacing:-.036em!important;line-height:1.18!important;color:var(--pearl-label);margin-bottom:1.15rem
 }
-:root [data-chat-composer-stack] h1 ~ * {color:light-dark(#63636a,#b1b1b8);font-size:.84rem}
-:root [data-slot=composer-shell] {--chat-composer-glass-surface:light-dark(#f8f9fa,#333333)!important}
+:root [data-chat-composer-stack] h1 ~ * {color:var(--pearl-caption);font-size:.84rem}
+:root [data-slot=composer-shell] {--chat-composer-glass-surface:var(--pearl-control)!important}
 :root [data-slot=composer-host] {
   border-radius:var(--pearl-editor-radius)!important;background:var(--pearl-glass)!important;
   backdrop-filter:var(--pearl-blur);box-shadow:var(--pearl-lift)!important
@@ -102,29 +106,11 @@
   background:transparent!important; border-radius:var(--pearl-editor-radius)!important; border-color:transparent!important;box-shadow:none!important
 }
 :root [data-chat-composer-body] {padding:10px 13px 4px}
-:root .composer-tiptap {min-height:calc(1lh + 8px)!important;caret-color:light-dark(#1672f5,#79b4ff)}
+:root .composer-tiptap {min-height:calc(1lh + 8px)!important;caret-color:var(--pearl-accent)}
 :root [data-chat-composer-stack]:has(h1) .composer-tiptap {min-height:calc(1.55lh + 8px)!important}
 :root [data-chat-composer-footer] {padding:0 6px 5px}
 :root [data-chat-composer-footer] button {border-radius:99px}
-:root [data-chat-provider-model-picker-label] {font-weight:560;letter-spacing:-.01em;color:light-dark(#19191c,#eeeef1)}
-:root [data-chat-provider-model-picker] [data-composer-control-label] {font-weight:420;color:light-dark(#63636b,#c2c2ca)}
 :root [data-chat-composer-footer] :is(button,[data-composer-control-label]) {font-size:.8125rem}
-/* Keep the search field close to the button for menus opening upward.
-   The native listbox still handles filtering, focus, and key navigation. */
-:root [data-side=top] [data-model-picker-content] > div:has(> label + div [data-slot=combobox-list]) > label {
-  order:1;padding-block:7px;border-top:1px solid var(--pearl-line);
-  & > div {border-bottom:0;translate:none}
-}
-:root [data-model-picker-content] {
-  & [data-slot=combobox-item] {border-radius:10px}
-  & [data-model-picker-sidebar] {border-color:var(--pearl-line)}
-  & [data-model-picker-provider] button[aria-pressed=true] {border-radius:10px;background:var(--pearl-active)}
-  & [data-model-picker-selected-indicator] {opacity:.45}
-}
-:root [data-model-picker-limit] {border-color:var(--pearl-line);font-variant-numeric:tabular-nums}
-:root [data-trio] button[data-chat-provider-model-picker]:is(:hover,[aria-expanded=true]) {
-  background:var(--pearl-hover)!important;color:light-dark(#111,#fff)!important;border-radius:999px
-}
 /* Keep keyboard hints at the same baseline as the text they complete. */
 :root :is([data-composer-prompt],[data-slot=menu-popup],[data-slot=tooltip-popup],[data-slot=command-dialog]) kbd {
   display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;
@@ -132,12 +118,18 @@
   background:transparent;border:0;border-radius:6px;box-shadow:inset 0 0 0 1px light-dark(#00000029,#fff3);
   color:inherit;font-variant-numeric:tabular-nums
 }
-/* Keep Classic’s full click target while rounding the visible send control. */
-@layer pearl-controls {
-  :root [data-chat-composer-form] button[data-composer-send] {border-radius:50%!important}
+/* Classic paints a second, rounded square underneath the send button. */
+:root [data-chat-composer-actions=right]:has(button[data-composer-send]) {
+  background:transparent!important;box-shadow:none!important
 }
-:root [data-chat-composer-form] [data-composer-send]:disabled {
-  opacity:1!important;background:var(--pearl-active)!important;color:light-dark(#0006,#fff6)!important
+@layer pearl-controls {
+  :root [data-chat-composer-actions=right] button:is([data-composer-send],[type=submit]):not([data-chat-composer-compact-send]) {
+    border-radius:50%!important;
+    &:disabled {
+      opacity:1!important;box-shadow:none!important;
+      background:light-dark(#e7e7e9,#343541)!important;color:light-dark(#818187,#a2a2ab)!important
+    }
+  }
 }
 :root [data-timeline-row-kind=message][data-message-role=assistant] .chat-markdown {line-height:1.56!important;letter-spacing:-.003em}
 :root [data-timeline-row-kind=message] .chat-markdown p {line-height:1.56}
@@ -158,7 +150,7 @@
 }
 :root.dark [data-message-role] .tabular-nums:has(time) {
   & time, & button:enabled:not(:hover,:focus-visible), & button:enabled:not(:hover,:focus-visible) svg {
-    color:#b8b8ba
+    color:var(--pearl-caption)
   }
 }
 :root [data-activity=frame][data-expanded=false] {
@@ -176,7 +168,7 @@
 }
 :root [data-user-message-bubble] {
   border-radius:13px!important;padding:6px 12px!important;
-  background:light-dark(#2c354510,#ffffff11)!important;box-shadow:none!important
+  background:light-dark(#eaeaed,#262734)!important;box-shadow:none!important
 }
 :root .chat-markdown-codeblock {border-radius:12px!important;border-color:var(--pearl-line)!important}
 :root .chat-markdown :is(h1,h2,h3) {letter-spacing:-.023em}
@@ -186,10 +178,11 @@
   & li::marker {color:light-dark(#707070,#a3a3a3)}
   & :is(ul,ol)>li+li {margin-block-start:.375rem}
 }
+:root [data-message-role=assistant] .chat-markdown a[href] {color:light-dark(#0563c1,#6fbbff)}
 :root .chat-markdown strong {font-weight:600}
 :root .chat-markdown :is(th,td) {border-color:var(--pearl-line)}
-:root [data-timeline-row-kind=work] {color:light-dark(#66686d,#a7a7a7)}
-:root :is([data-slot=popover-popup],[data-slot=menu-popup],[data-slot=dialog-popup],[data-slot=select-popup],[data-model-picker-content]) {
+:root [data-timeline-row-kind=work] {color:var(--pearl-caption)}
+:root :is([data-slot=popover-popup],[data-slot=menu-popup],[data-slot=dialog-popup],[data-slot=select-popup]) {
   background:var(--pearl-frost)!important;backdrop-filter:var(--pearl-blur);
   border-color:transparent!important;border-radius:14px!important;
   box-shadow:var(--pearl-shadow),0 14px 38px -8px light-dark(#1f26353d,#05060970)!important
@@ -198,8 +191,8 @@
   border-radius:10px;font-size:.8125rem;
   &[data-highlighted]:not([data-disabled],[data-variant=destructive]) {background:var(--pearl-active);color:light-dark(#111,#fff)}
 }
-:root :is([data-slot=menu-item],[data-slot=select-item],[data-slot=menu-radio-item],[data-slot=command-item],[data-sidebar-row],[data-trio-models] button,[data-panel-layout-controls] button):focus-visible {
-  outline:2px solid light-dark(#0075e8,#72adff)!important;outline-offset:-2px
+:root :is([data-slot=menu-item],[data-slot=select-item],[data-slot=menu-radio-item],[data-slot=command-item],[data-sidebar-row],[data-panel-layout-controls] button):focus-visible {
+  outline:2px solid var(--pearl-accent)!important;outline-offset:-2px
 }
 :root [data-settings-page-scroll] {background:var(--pearl-paper)!important}
 :root [data-slot=settings-group] {
@@ -222,7 +215,7 @@
   & > [data-thread-details-block]:not(:empty) {box-shadow:inset 0 1px var(--pearl-line);padding-top:6px}
   & [data-details-heading] h3 {font-weight:500;font-size:.8125rem}
 }
-:root [data-thread-terminal-drawer] {border-color:light-dark(#e6e6e8,#404045)!important}
+:root [data-thread-terminal-drawer] {border-color:var(--pearl-line)!important}
 :root [data-slot=scroll-area-thumb] {border-radius:100px;background-color:light-dark(#26262e36,#f1f1fa42)}
 @media (prefers-reduced-motion:no-preference) {
   :root :is([data-sidebar-row],[data-slot=composer-host],[data-slot=sidebar-trigger],[data-panel-layout-controls] button,[data-slot=sidebar-menu-button],[data-chat-composer-footer] button) {
@@ -234,71 +227,33 @@
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   :root {
-    --pearl-glass:linear-gradient(light-dark(#fff,#343434) 0 100%);
+    --pearl-glass:linear-gradient(var(--pearl-control) 0 100%);
     --pearl-frost:var(--pearl-glass);--pearl-blur:none;--pearl-mist:var(--pearl-paper);
     --pearl-pane:var(--pearl-sidebar)
   }
-  :root :is([data-slot=popover-popup],[data-slot=menu-popup],[data-slot=dialog-popup],[data-slot=select-popup],[data-model-picker-content],[data-chat-header]) {background:light-dark(#fff,#292929)!important}
-}
-/* Keep all T3 controls and hit targets. Only fold a simple reply into one line. */
-/* The Mini already blurs the host. Avoid a second tint underneath it.
-   Classic draws its single shared surface on the shell instead. */
-:root [data-slot=composer-shell]:not(:has([data-chat-composer-top-drawer],[data-composer-banner-surface],[data-composer-command-drawer]))::before {
-  background:transparent!important;backdrop-filter:none!important;box-shadow:none!important
-}
-@container composer-surface (min-width: 38rem) {
-  :root [data-chat-composer-stack]:not(:has(h1, [data-composer-banner-surface], [data-composer-command-drawer]))
-  [data-chat-composer-surface]:not([data-pearl-expanded]):has(> [data-chat-composer-body]:first-child + [data-chat-composer-footer]:last-child):has(.composer-tiptap > p:only-child):has([data-chat-provider-model-picker]):not(:has([data-chat-composer-body] img, [data-chat-composer-body] [data-slot=context-chip], [data-chat-composer-body] button, [data-chat-composer-footer][style*="position"])) {
-    display:flex;align-items:center;padding:5px;gap:5px;
-    & > [data-chat-composer-body] {order:1;min-width:0;flex:1;padding:4px 2px}
-    & > [data-chat-composer-footer] {display:contents}
-    & > [data-chat-composer-footer] > :first-child {order:0;margin:0;flex:none}
-    & [data-chat-composer-actions=right] {order:2;flex:0 0 auto;max-width:51%;align-self:flex-end}
-  }
+  :root :is([data-slot=popover-popup],[data-slot=menu-popup],[data-slot=dialog-popup],[data-slot=select-popup],[data-chat-header]) {background:var(--pearl-control)!important}
 }
 :root [data-chat-composer-stack]:has(h1) [data-slot=composer-host] {border-radius:var(--pearl-editor-radius)!important}
 :root [data-slot=composer-host]::after {border-radius:inherit!important;border-color:transparent!important;box-shadow:none!important}
 :root [data-chat-composer-stack]:has(h1) [data-chat-composer-body] {padding-bottom:1px}
 :root [data-chat-composer-stack]:has(h1) [data-chat-composer-footer] {padding-bottom:4px}
 :root [data-chat-composer-stack] h1 {letter-spacing:-.028em!important}
-:root [data-slot=popover-popup] :is([data-model-picker-content],[data-thread-details-card]) {
+:root [data-slot=popover-popup] [data-thread-details-card] {
   box-shadow:none!important;background:transparent!important;backdrop-filter:none!important;border-color:transparent!important
-}
-:root [data-chat-composer-footer] > div:first-child:has(+ [data-chat-composer-actions=right]) {align-self:flex-end;margin-bottom:2px}
-
-/* Tint only the three glyphs. Quota arcs retain their own neutral stroke. */
-@media (forced-colors:none) and (prefers-contrast:no-preference) {
-  :root [data-trio-models] {
-    & [data-lab=codex] {--pearl-ink:light-dark(#22685e,#a6dbcb)}
-    & [data-lab=claudeAgent] {--pearl-ink:light-dark(#a55336,#f4b89c)}
-    & [data-lab=antigravity] {--pearl-ink:light-dark(#505eac,#b5bffe)}
-    & button[data-lab]:enabled svg:not([data-trio-rings]) {
-      color:var(--pearl-ink)!important;
-    }
-    & button[data-lab][aria-pressed=true]:enabled {
-      background:radial-gradient(circle closest-side,color-mix(in srgb,var(--pearl-ink) 10%,transparent) 65%,transparent 76%)!important
-    }
-  }
 }
 
 /* Use the system blue sparingly. Keep each virtual row's measured height. */
 :root [data-thread-item] [data-sidebar-row] {
   padding-inline:10px!important;
-  &[aria-current=page] :is(.text-inbox-title,[data-slot=sidebar-menu-badge]) {color:light-dark(#114980,#daecff)}
+  &[aria-current=page] :is(.text-inbox-title,[data-slot=sidebar-menu-badge]) {color:var(--pearl-label)}
   & .text-inbox-detail {letter-spacing:.003em}
 }
 :root [data-panel-layout-controls] button[aria-pressed=true] {
-  color:light-dark(#0064ce,#70b6ff)!important;background:light-dark(#007aff10,#439aff19)!important
+  color:light-dark(#0088fe,#00a4ff)!important;background:light-dark(#e8eff9,#262f45)!important
 }
 :root [data-message-role=assistant] .chat-markdown {
   & p+p {margin-block-start:.72em}
   & :is(h2,h3)+p {margin-block-start:.38em}
-}
-:root [data-trio-models] button[data-lab] {
-  --trio-track:color-mix(in srgb,var(--foreground) 17%,transparent);
-  & svg:not([data-trio-rings]) {width:14px;height:14px}
-  & svg[data-trio-rings] {stroke-width:1.15}
-  &[aria-pressed=true] svg:not([data-trio-rings]) {opacity:.96}
 }
 /* Secondary controls stay in place for keyboard users and touch. */
 @media (hover:hover) and (pointer:fine) and (prefers-contrast:no-preference) {
@@ -321,10 +276,5 @@
 @media (prefers-reduced-motion:no-preference) {
   :root [data-chat-header] {transition:background-color 200ms ease,box-shadow 220ms ease}
   :root [data-chat-composer-footer] button {transition:opacity 180ms ease,background-color 160ms ease,scale 200ms var(--pearl-ease)}
-  :root [data-trio-models] button svg {
-    transition:opacity 180ms ease,scale 280ms cubic-bezier(.22,1.25,.35,1),color 160ms ease
-  }
-  :root [data-trio-models] button:enabled:is(:hover,:focus-visible,[aria-pressed=true]) svg:not([data-trio-rings]) {scale:1.07}
-  :root [data-trio-models] button:enabled:active svg:not([data-trio-rings]) {scale:.9}
   :root [data-slot=sidebar-container],:root [data-slot=sidebar-gap] {transition-timing-function:cubic-bezier(.2,.85,.25,1.04)!important}
 }

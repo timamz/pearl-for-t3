@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {addMiniMeter} from './mini-meter.mjs';
 import {addAppearanceSwitch} from './src/appearance.mjs';
-import {buildPicker,pickerName} from './picker.mjs';
 const home=homedir(), project=fileURLToPath(new URL('.',import.meta.url));
 const version='0.1.16';
 const source=join(home,'.t3/runtime/versions',version,'client');
@@ -34,18 +33,17 @@ const main='assets/main-C8BplcH2.js';
 const mainSource=readFileSync(join(source,main),'utf8');
 if(createHash('sha256').update(mainSource).digest('hex')!=='698f518c3b5e77d2b5ed8c286182eeb3758298e88fb5e8ec88dc7c72616b04b2') throw Error('Unexpected web client entry');
 const files=[
-  emit(read('macbook-meter.css')+'\n'+read('layout.css')+'\n'+read('trio.css'),'css'),
+  emit(read('macbook-meter.css')+'\n'+read('layout.css'),'css'),
   emit(read('layout.js'),'js'),
-  emit(buildPicker(readFileSync(join(source,pickerName),'utf8'),read('trio.js')),'js'),
   emit(addMiniMeter(readFileSync(join(source,chat),'utf8')),'js'),
   emit(addAppearanceSwitch(mainSource),'js')
 ];
-const imports=JSON.stringify({imports:{['/'+pickerName]:'/'+files[2],['/'+chat]:'/'+files[3],['/'+main]:'/'+files[4]}});
+const imports=JSON.stringify({imports:{['/'+chat]:'/'+files[2],['/'+main]:'/'+files[3]}});
 const entry=index.replace('<script type="module" crossorigin', '<script type="importmap">'+imports+'</script>\n    <script type="module" crossorigin');
 const additions='<link rel="stylesheet" href="/'+files[0]+'">\n    <script type="module" src="/'+files[1]+'"></script>';
 writeFileSync(join(staging,'index.html'),entry.replace('</head>',additions+'\n  </head>'));
 writeFileSync(join(staging,'.pearl-build'),JSON.stringify({version,files}));
-writeFileSync(join(project,'pearl.json'),JSON.stringify({...JSON.parse(read('pearl.json')),css:read('pearl.css')},null,2)+'\n');
+writeFileSync(join(project,'pearl.json'),JSON.stringify({...JSON.parse(read('pearl.json')),css:read('pearl.css')+read('web-composer.css')},null,2)+'\n');
 const backup=dest+'.previous-'+Date.now();
 if(existsSync(dest)) renameSync(dest,backup);
 try { renameSync(staging,dest); } catch(err) { if(existsSync(backup)) renameSync(backup,dest); throw err; }

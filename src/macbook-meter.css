@@ -1,23 +1,35 @@
 /* Keep the ring in the measured footer with a larger hover target. */
-[data-chat-composer-controls=footer] [data-trio-context] {
+[data-chat-composer-controls=footer] [data-pearl-context] {
   display:inline-grid;
   place-items:center;
   flex:0 0 24px;
   width:24px;
   height:24px;
   margin-inline-end:3px;
-  cursor:help;
+  cursor:default;
   color:light-dark(#717175,#b4b4b9);
 }
-[data-trio-context][data-usage=warning] [data-trio-track] {color:light-dark(#b47823,#e8b975)}
-[data-trio-context][data-usage=high] [data-trio-track] {color:light-dark(#c25945,#fa9984)}
-[data-trio-context] [data-trio-track] {
+[data-pearl-context][data-usage=warning] [data-pearl-track] {color:light-dark(#b47823,#e8b975)}
+[data-pearl-context][data-usage=high] [data-pearl-track] {color:light-dark(#c25945,#fa9984)}
+[data-pearl-context] [data-pearl-track] {
   display:block;width:14px;height:14px;fill:none;stroke:currentColor;
 }
-[data-trio-track] > circle:first-child {stroke:light-dark(#0002,#fff3)}
+[data-pearl-track] > circle:first-child {stroke:light-dark(#0002,#fff3)}
 @media (prefers-reduced-motion:no-preference) {
-  [data-trio-track] > circle:last-child {transition:stroke-dashoffset 220ms ease-out,stroke 150ms ease}
+  [data-pearl-track] > circle:last-child {transition:stroke-dashoffset 220ms ease-out,stroke 150ms ease}
 }
 @container (max-width:610px) {
-  [data-chat-composer-controls=footer] [data-trio-context] {flex-basis:20px;width:20px;margin-inline-end:0}
+  [data-chat-composer-controls=footer] [data-pearl-context] {flex-basis:20px;width:20px;margin-inline-end:0}
+}
+[data-pearl-context] {pointer-events:auto;-webkit-app-region:no-drag}
+[data-pearl-context]:focus-visible {outline:2px solid var(--ring);border-radius:50%}
+[data-pearl-context] [data-pearl-track] {pointer-events:none}
+[data-pearl-context] [data-pearl-tooltip] {
+  position:fixed;inset:auto;margin:0;pointer-events:none;
+  width:max-content;max-width:calc(100vw - 12px);box-sizing:border-box;
+  padding:6px 10px;border-radius:9px;border:1px solid light-dark(#0001,#fff2);
+  font:500 12px/1.4 var(--font-sans,system-ui);font-variant-numeric:tabular-nums;
+  text-align:center;white-space:normal;color:light-dark(#272727,#f7f7fa);
+  background:light-dark(#fdfdfdf5,#292a35f5);
+  box-shadow:0 3px 14px light-dark(#0002,#0004);
 }

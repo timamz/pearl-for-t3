@@ -108,6 +108,68 @@ function followEditor(event) {
 document.addEventListener('focusin',followEditor);
 document.addEventListener('input',followEditor);
 
+// Chromium has no caret-width property. Paint next to the editable DOM so the
+// editor retains ownership of text, selections, undo and IME composition.
+function followCaret(editor) {
+  const host = editor.parentElement;
+  const events = new AbortController();
+  const options = {signal:events.signal};
+  let composing = false, frame, blink;
+  function clear() {
+    clearTimeout(blink);
+    host.removeAttribute('data-pearl-caret');
+  }
+  function paint() {
+    frame = 0;
+    if (!editor.isConnected) return stop();
+    const selection = document.getSelection();
+    if (composing || !document.hasFocus() || document.activeElement !== editor ||
+        !selection?.isCollapsed || !selection.rangeCount || !editor.contains(selection.focusNode)) return clear();
+    const range = selection.getRangeAt(0);
+    let rect = range.getBoundingClientRect();
+    // ProseMirror represents an empty paragraph with a trailing line break.
+    if (!rect.height) {
+      const br = range.startContainer.childNodes[range.startOffset];
+      if (br?.nodeName !== 'BR') return clear();
+      rect = br.getBoundingClientRect();
+    }
+    const view = editor.getBoundingClientRect();
+    if (!rect.height || rect.top < view.top || rect.bottom > view.bottom ||
+        rect.left < view.left || rect.left > view.right) return clear();
+    const origin = host.getBoundingClientRect();
+    host.style.setProperty('--caret-x', (Math.round(rect.left - origin.left) - 1) + 'px');
+    host.style.setProperty('--caret-y', Math.round(rect.top - origin.top) + 'px');
+    host.style.setProperty('--caret-height', rect.height + 'px');
+    clearTimeout(blink);
+    host.dataset.pearlCaret = 'steady';
+    blink = setTimeout(()=>{host.dataset.pearlCaret='blink'},530);
+  }
+  function queue() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  const size = new ResizeObserver(queue);
+  size.observe(editor);
+  document.addEventListener('selectionchange',queue,options);
+  window.addEventListener('blur',clear,options);
+  window.addEventListener('focus',queue,options);
+  editor.addEventListener('scroll',queue,options);
+  editor.addEventListener('input',queue,options);
+  editor.addEventListener('compositionstart',()=>{composing=true;clear()},options);
+  editor.addEventListener('compositionend',()=>{composing=false;queue()},options);
+  function stop() {
+    events.abort();
+    size.disconnect();
+    cancelAnimationFrame(frame);
+    clear();
+    for (const prop of ['--caret-x','--caret-y','--caret-height']) host.style.removeProperty(prop);
+  }
+  editor.addEventListener('blur',stop,options);
+  queue();
+}
+document.addEventListener('focusin',event=>{
+  if (event.target.matches?.('.composer-tiptap[contenteditable=true]')) followCaret(event.target);
+});
+
 // Keep panel state in T3. Focus mode temporarily removes the surrounding panes
 // from layout without closing a terminal, a preview, or the user's sidebar.
 const desktop = matchMedia('(min-width:768px)');
@@ -214,7 +276,7 @@ const shells=new ResizeObserver(entries=>{
 const watchSelector='[data-chat-header] [data-workspace-titlebar-controls],'+serverSelector+','+scrollSelector+',[data-slot=composer-shell],[data-thread-details-panel],[data-workspace-area=panel]';
 function enhance(el) {
   if(el.hasAttribute('data-workspace-titlebar-controls')) {
-    if(el.closest('[data-chat-header]') && !el.contains(focusButton)) el.prepend(focusButton);
+    if(!document.getElementById('pearl-controls') && el.closest('[data-chat-header]') && !el.contains(focusButton)) el.prepend(focusButton);
   } else if(el.matches(serverSelector)) serverDisclosure(el);
   else if(el.matches(scrollSelector)) watchScroll(el);
   else if(el.matches('[data-slot=composer-shell]')) shells.observe(el);

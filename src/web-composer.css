@@ -1,0 +1,15 @@
+/* The host supplies the glass behind single-line replies. */
+:root [data-slot=composer-shell]:not(:has([data-chat-composer-top-drawer],[data-composer-banner-surface],[data-composer-command-drawer]))::before {
+  background:transparent!important;backdrop-filter:none!important;box-shadow:none!important
+}
+@container composer-surface (min-width: 38rem) {
+  :root [data-chat-composer-stack]:not(:has(h1, [data-composer-banner-surface], [data-composer-command-drawer]))
+  [data-chat-composer-surface]:not([data-pearl-expanded]):has(> [data-chat-composer-body]:first-child + [data-chat-composer-footer]:last-child):has(.composer-tiptap > p:only-child):not(:has([data-chat-composer-body] img, [data-chat-composer-body] [data-slot=context-chip], [data-chat-composer-body] button, [data-chat-composer-footer][style*="position"])) {
+    display:flex;align-items:center;padding:5px;gap:5px;
+    & > [data-chat-composer-body] {order:1;min-width:0;flex:1;padding:4px 2px}
+    & > [data-chat-composer-footer] {display:contents}
+    & > [data-chat-composer-footer] > :first-child {order:0;margin:0;flex:none}
+    & [data-chat-composer-actions=right] {order:2;flex:0 0 auto;max-width:51%;align-self:flex-end}
+  }
+}
+:root [data-chat-composer-footer] > div:first-child:has(+ [data-chat-composer-actions=right]) {align-self:flex-end;margin-bottom:2px}

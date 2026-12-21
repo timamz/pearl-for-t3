@@ -1,6 +1,10 @@
-// Compile both Pearl themes without replacing the installed clients.
-import {readFileSync,writeFileSync} from 'node:fs';
-const read=name=>readFileSync(new URL('src/'+name,import.meta.url),'utf8');
-const theme={...JSON.parse(read('pearl.json')),css:read('pearl.css')};
-writeFileSync(new URL('pearl.json',import.meta.url),JSON.stringify(theme,null,2)+'\n');
-await import('./macbook.mjs');
+import {readFileSync, writeFileSync} from 'node:fs';
+import './macbook.mjs';
+
+const read = name => readFileSync(new URL('src/'+name,import.meta.url),'utf8');
+const palette = JSON.parse(read('pearl.json'));
+const shared = read('pearl.css');
+for (const [name, composer] of [['pearl.json','web-composer.css'], ['pearl-classic.json','macbook-glass.css']]) {
+  const theme = {...palette, css:shared+read(composer)};
+  writeFileSync(new URL(name,import.meta.url),JSON.stringify(theme,null,2)+'\n');
+}
