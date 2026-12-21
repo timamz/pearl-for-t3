@@ -11,6 +11,6 @@ assert.ok(!/<\/(?:style|script)/i.test(js+layout));
 const extras = '<style id="pearl-layout">'+layout+'</style>\n<script type="module" id="pearl-controls">'+js+'</script>\n';
 const adapter = [
   'const extras = '+JSON.stringify(extras)+';',
-  ...['classic/apply.mjs','classic-inbox.mjs','appearance.mjs','context-ring.mjs','macbook-meter.mjs'].map(read),
+  ...['classic/apply.mjs','classic/provider-usage.mjs','classic-inbox.mjs','appearance.mjs','context-ring.mjs','macbook-meter.mjs'].map(read),
 ].join('\n');
 writeFileSync(new URL('apply.mjs',dir),adapter);

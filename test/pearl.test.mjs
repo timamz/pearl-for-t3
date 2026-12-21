@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {addAppearanceSwitch} from '../src/appearance.mjs';
+import {pearlUsage} from '../src/classic/provider-usage.mjs';
 import {pearlContextMeter} from '../src/context-ring.mjs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
@@ -42,20 +43,32 @@ test('context details appear on focus and close on Escape', () => {
     offsetWidth:100, offsetHeight:25, style:{}
   };
   const event = {currentTarget:{
+    ownerDocument:{documentElement:{clientWidth:800},querySelector:()=>null},
     lastElementChild:tip, getBoundingClientRect:()=>({left:20,top:50,width:20})
   }};
-  const width = globalThis.innerWidth;
-  try {
-    globalThis.innerWidth = 800;
-    meter.onFocus(event);
-    assert.ok(open);
-    assert.deepEqual(tip.style,{left:'6px',top:'20px'});
-    meter.onKeyDown({...event,key:'Escape'});
-    assert.equal(open,false);
-  } finally {
-    if (width === undefined) delete globalThis.innerWidth;
-    else globalThis.innerWidth = width;
-  }
+  meter.onFocus(event);
+  assert.ok(open);
+  assert.deepEqual(tip.style,{left:'6px',top:'20px'});
+  meter.onKeyDown({...event,key:'Escape'});
+  assert.equal(open,false);
+  meter.onPointerEnter(event);
+  assert.ok(open);
+  meter.onPointerLeave(event);
+  assert.equal(open,false);
+});
+
+test('provider tooltip uses the tightest live limits for the selected model', () => {
+  const snapshot = {usageLimits:{windows:[
+    {kind:'session', usedPercent:53},
+    {kind:'weekly', usedPercent:24},
+    {windowDurationMins:10080, usedPercent:99.7, modelIds:['a']},
+    {kind:'session', usedPercent:100, resetsAt:'2025-01-01T00:00:00Z'},
+  ]}};
+  assert.equal(pearlUsage(snapshot,'a'), 'Weekly <1% left · 5h 47% left');
+  assert.equal(pearlUsage(snapshot,'b'), 'Weekly 76% left · 5h 47% left');
+  assert.equal(pearlUsage({usageLimits:{windows:[{kind:'weekly',usedPercent:100}]}},'b'), 'Weekly 0% left');
+  assert.equal(pearlUsage(null,'a'), 'Usage unavailable');
+  assert.equal(pearlUsage(snapshot,null), 'Usage unavailable');
 });
 
 test('footer switch uses the existing control and appearance setter in both modes', () => {

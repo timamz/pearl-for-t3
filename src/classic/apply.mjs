@@ -31,6 +31,23 @@ function unique(source, re, label) {
     throw Error("Expected one " + label + ", found " + hits.length);
   return hits[0];
 }
+function patchPicker(src) {
+  // Keep Classic's own icons, badges, and trigger. In multi-select each icon
+  // has its own entry, which may belong to a different provider instance.
+  const single = unique(src, /("data-chat-provider-model-picker-icon":!0,className:`contents`,children:)(\(0,([\w$]+)\.jsx\)\(\w+,\{driverKind:(\w+)\.driverKind,[^{}]+?iconClassName:\w+\(\w+,(\w+)\.activeProviderIconClassName\),[^{}]+?\}\))/g, "active provider icon");
+  const multi = unique(src, /(\.slice\(0,3\)\.map\((\w+)=>\2\.entry\?)(\(0,[\w$]+\.jsx\)\(\w+,\{driverKind:\2\.entry\.driverKind,[^{}]+?\},`[^\x60]+`\))/g, "selected provider icons");
+  const [, prefix, icon, jsx, entry, props] = single;
+  const item = multi[2];
+  src = src.replace(single[0], () => prefix +
+    `pearlProviderIcon(${jsx},${icon},${entry},${props}.model,${entry}.displayName)`);
+  src = src.replace(multi[0], () => multi[1] +
+    `pearlProviderIcon(${jsx},${multi[3]},${item}.entry,${item}.model,${item}.label)`);
+  return [src, pearlTooltip, pearlUsage, pearlProviderIcon, ''].join('\n');
+}
+function pearlProviderIcon(runtime, icon, entry, model, label) {
+  const detail = label + ' · ' + pearlUsage(entry.snapshot, model);
+  return pearlTooltip(runtime, {'data-pearl-provider':'', 'aria-label':detail}, icon, detail);
+}
 function patchChat(src) {
   // Keep keyboard dictation and its stop control available while recording.
   const mic = unique(src, /(\w+)\.available\|\|(\w+)\|\|\1\.busyElsewhere/g, "composer microphone");
@@ -51,18 +68,19 @@ function patchChat(src) {
   // Find the current thread’s context usage and composer.
   const usage = unique(src, /usage:\{providerInstanceId:\w+,model:[\w$]+,providers:\w+,sources:\w+\?\.usageLimitSources\?\?\w+,contextWindow:(\w+)\}/g, "thread context")[1];
   const shell = unique(src, /let (\w+);[^;]{1,145}\?\(\1=\(0,([\w$]+)\.jsx\)\(`div`,\{className:`relative`,children:(\(0,\2\.jsxs\)\(\w+\.Shell,\{contextRow:(\w+),children:\[\w+,\w+\]\}\))\}\),[^;]{1,140}\):\1=\w+\[\d+\];/g, "composer shell");
-  return placeMeter(src, unique, shell, usage, pearlContextMeter);
+  return placeMeter(src, unique, shell, usage, pearlContextMeter, pearlTooltip);
 }
 function patchIndex(src) {
   const imports={};
   for(const f of manifest.files) {
-    if(/^assets\/(?:ChatView|main)-[A-Za-z0-9_-]+\.js$/.test(f.path))
+    if(/^assets\/(?:ProviderModelPicker|ChatView|main)-[A-Za-z0-9_-]+\.js$/.test(f.path))
       imports["/"+f.path]="/"+f.path+"?pearl="+sha(load(local("apply.mjs"))).slice(0,12);
   }
   const script=unique(src,/<script type="module" crossorigin src=/g,"entry script");
   return src.replace(script[0],()=>extras+'<script type="importmap">'+JSON.stringify({imports})+'</script>\n    '+script[0]);
 }
 const changes = [
+  ["ProviderModelPicker", patchPicker],
   ["ChatView", patchChat],
   ["main", src => addAppearanceSwitch(patchInbox(src))],
   ["index.html", patchIndex],

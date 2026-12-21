@@ -25,6 +25,7 @@ The [1024 × 1024 macOS icon](docs/pearl-1024.png) is an optional download.
 
 - Click the sun or moon beside **Usage** to switch between light and dark. Right-click it or press **Shift+F10** while it has focus to follow the system appearance.
 - Hover over the context ring or focus it with the keyboard to see the percentage and token count. It turns amber at 75% and coral at 90%. Press **Escape** to dismiss the details.
+- In Classic, hover over a provider icon in the composer’s model picker to see the weekly and five-hour percentages left for that model. Each icon uses its own account’s reported limits.
 - **Servers** starts collapsed and remembers your choice on this device.
 - The composer and header change depth as you scroll. The editor uses a slim blue caret with a steady appearance when Reduce Motion is enabled.
 - On web and Nightly, short replies fit on one line in wide windows. Click the four corners in the toolbar or press **⌘⇧.** on Mac (**Ctrl+Shift+.** elsewhere) for Focus mode. Press **Escape** to restore the layout.

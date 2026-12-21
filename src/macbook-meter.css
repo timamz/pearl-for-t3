@@ -24,7 +24,8 @@
 [data-pearl-context] {pointer-events:auto;-webkit-app-region:no-drag}
 [data-pearl-context]:focus-visible {outline:2px solid var(--ring);border-radius:50%}
 [data-pearl-context] [data-pearl-track] {pointer-events:none}
-[data-pearl-context] [data-pearl-tooltip] {
+[data-pearl-provider] {display:inline-flex;flex:none;pointer-events:auto}
+:is([data-pearl-context],[data-pearl-provider]) [data-pearl-tooltip] {
   position:fixed;inset:auto;margin:0;pointer-events:none;
   width:max-content;max-width:calc(100vw - 12px);box-sizing:border-box;
   padding:6px 10px;border-radius:9px;border:1px solid light-dark(#0001,#fff2);
