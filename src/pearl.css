@@ -58,8 +58,7 @@
   &:hover:not([aria-current=page]) {background-color:var(--pearl-hover)!important}
   &:hover .text-inbox-title {color:var(--pearl-label)}
 }
-/* Keep the collapse action available when history was opened from search. */
-:root [data-slot=sidebar-inner] li:has(> [data-sidebar-row="history:toggle"][aria-expanded=false]) {display:none}
+:root [data-slot=sidebar-inner] li:has(> :is([data-sidebar-row="shelf:settled"],[data-sidebar-row="history:toggle"])) {display:block!important}
 :root [data-sidebar-row^="shelf:"] {color:var(--pearl-caption);font-weight:450}
 /* Toolbar buttons share their pane. Reveal their shape on interaction. */
 :root [data-inbox-tools]:not([data-searching]):not(:has([data-inbox-search]:focus-within,[data-inbox-search] button[aria-expanded=true])),
